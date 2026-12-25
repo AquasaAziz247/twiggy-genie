@@ -24,3 +24,27 @@ def me(user_id: int = Depends(current_user_id)) -> dict:
     with Session(engine) as session:
         profile = session.get(Profile, user_id)
         return {"user_id": user_id, "diet": profile.diet, "allergens": profile.allergens, "city": profile.city}
+
+@app.get("/api/restaurants")
+def restaurants(
+    cuisine: str | None = None, max_price: int | None = None,
+    min_rating: float | None = None, max_eta: int | None = None,
+    min_spice: int | None = None, veg_only: bool = False,
+    user_id: int = Depends(current_user_id),
+) -> list[dict]:
+    with Session(engine) as session:
+        return catalog.search_restaurants(
+            session, user_id, cuisine, max_price, min_rating, max_eta, min_spice, veg_only
+        )
+
+
+@app.get("/api/restaurants/{restaurant_id}/menu")
+def menu(
+    restaurant_id: str, max_price: int | None = None, min_spice: int | None = None,
+    user_id: int = Depends(current_user_id),
+) -> list[dict]:
+    with Session(engine) as session:
+        try:
+            return catalog.get_menu(session, user_id, restaurant_id, max_price, min_spice)
+        except ValueError as error:
+            raise HTTPException(404, str(error))
