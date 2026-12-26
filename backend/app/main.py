@@ -6,8 +6,10 @@ from app.schemas import EvalTokenRequest, TokenResponse
 from app.users import create_eval_user
 from app.auth import current_user_id
 from app.models import Profile
+from app.cart_routes import router as cart_router
 
 app = FastAPI(title="Twiggy Genie")
+app.include_router(cart_router)
 
 @app.get("/health")
 def health() -> dict[str, str]:

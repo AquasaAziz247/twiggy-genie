@@ -1,6 +1,7 @@
 from alembic import context
 
 from app.database import engine
+from app import order_models  # noqa: F401 (registers the tables)
 from app.models import Base
 
 with engine.connect() as connection:
